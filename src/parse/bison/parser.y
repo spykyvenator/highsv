@@ -1,4 +1,5 @@
 %define parse.error detailed
+%define api.prefix {HIGHSV_}
 %define api.token.prefix {HIGHSV_}
 %define api.pure full
 %define api.value.type union
@@ -28,9 +29,9 @@
 
 %code provides {	
 	#define YY_DECL \
-	int yylex(YYSTYPE* yylval_param, YYLTYPE *yylloc, yyscan_t yyscanner, errHandle *eh)
+	int HIGHSV_lex(HIGHSV_STYPE* yylval_param, HIGHSV_LTYPE *yylloc, yyscan_t yyscanner, errHandle *eh)
 	YY_DECL;
-	void yyerror(YYLTYPE *yylloc, yyscan_t scanner, errHandle *eh, const char *msg);
+	void yyerror(HIGHSV_LTYPE *yylloc, yyscan_t scanner, errHandle *eh, const char *msg);
 }
 
 %token 
@@ -214,7 +215,7 @@ option: OPT OPT_FLOAT { mip = 0; }
 %%
 
 void 
-yyerror(YYLTYPE *yylloc, yyscan_t scanner, errHandle *eh, const char *msg)
+yyerror(HIGHSV_LTYPE *yylloc, yyscan_t scanner, errHandle *eh, const char *msg)
 {
         if (!eh) {
             die(" because of %s", msg);
@@ -222,6 +223,6 @@ yyerror(YYLTYPE *yylloc, yyscan_t scanner, errHandle *eh, const char *msg)
         }
         eh->pErr(eh, msg, yylloc->first_line, yylloc->first_column, yylloc->last_line, yylloc->last_column);
 	fprintf(stderr, "parsing failed at: ");
-	YYLOCATION_PRINT(stderr, yylloc);
+	YY_LOCATION_PRINT(stderr, *yylloc);
 	die(" because of %s", msg);
 }

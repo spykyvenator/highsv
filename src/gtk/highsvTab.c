@@ -53,6 +53,7 @@ static inline GtkWidget*
 getSearchBar(GtkTextBuffer *buffer)
 {
     GtkBuilder *b = gtk_builder_new_from_resource("/org/highsvapp/searchBar/searchBar.ui");
+
     GtkWidget *res = GTK_WIDGET(gtk_builder_get_object(b, "searchBar"));
     GtkWidget *entry = GTK_WIDGET(gtk_builder_get_object(b, "entry")); 
     GtkWidget *lbl = GTK_WIDGET(gtk_builder_get_object(b, "lbl")); 
@@ -186,9 +187,12 @@ makeTab(HighsvAppWindow *win)
     GTK_POLICY_AUTOMATIC
     );
     setSourceCompletion(GTK_SOURCE_VIEW(view));
+
     int index = gtk_notebook_append_page(GTK_NOTEBOOK(win->notebook), overlay, NULL);
+
     gtk_notebook_set_current_page(GTK_NOTEBOOK(win->notebook), index);
     gtk_notebook_set_tab_reorderable(GTK_NOTEBOOK(win->notebook), overlay, TRUE);
+
     return scrolled;
 }
 
@@ -224,6 +228,9 @@ freeEM(GtkWidget *msg)
     return 0;
 }
 
+/*
+ * b is NULLABLE, will be handled in close_errormsg
+ */
 static GtkWidget*
 makeErrorMsg(const char *msg, GtkTextBuffer *b)
 {
@@ -264,10 +271,18 @@ makeErrorMsg(const char *msg, GtkTextBuffer *b)
 }
 
 void
+highsvShowGlblError(const char *msg)
+{
+
+}
+
+/*
+ * bfr is NULLABLE
+ */
+void
 highsvShowError(const char *msg, GtkWidget *view, GtkTextBuffer *bfr, int x, int y, int x2, int y2)
 {
     GtkWidget *msgb, *overlay;
-    GtkTextIter end;
     GtkSourceMarkAttributes *attrs;
     GtkSourceMark *mark;
 
@@ -275,8 +290,17 @@ highsvShowError(const char *msg, GtkWidget *view, GtkTextBuffer *bfr, int x, int
     attrs = gtk_source_mark_attributes_new();
     overlay = gtk_widget_get_parent(gtk_widget_get_parent(view));
 
-    gtk_text_buffer_get_iter_at_line(bfr, &end, x);
-    gtk_text_iter_backward_line(&end);
+    if (bfr) 
+    {
+        GtkTextIter end;
+    
+        gtk_text_buffer_get_iter_at_line(bfr, &end, x);
+        gtk_text_iter_backward_line(&end);
+
+        mark = gtk_source_buffer_create_source_mark(GTK_SOURCE_BUFFER(bfr), 
+                NULL, "gtr-err", &end);
+    }
+
 
     gtk_source_mark_attributes_set_icon_name(
         attrs,
@@ -288,8 +312,6 @@ highsvShowError(const char *msg, GtkWidget *view, GtkTextBuffer *bfr, int x, int
         attrs,
         0);
 
-    mark = gtk_source_buffer_create_source_mark(GTK_SOURCE_BUFFER(bfr), 
-            NULL, "gtr-err", &end);
 
     msgb = makeErrorMsg(msg, bfr);
 
