@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+    <object class="GtkBox" id="tabLabel">
+        <property name="spacing">4</property>
+        <property name="orientation">horizontal</property>
+        <child>
+            <object class="GtkLabel" id="lbl"></object>
+        </child>
+        <child>
+            <object class="GtkButton" id="saveBtn">
+                <property name="label">💾</property>
+                <property name="can-shrink">TRUE</property>
+                <property name="has-frame">FALSE</property>
+                <property name="tooltip-text">save tab</property>
+            </object>
+        </child>
+        <child>
+            <object class="GtkButton" id="closeBtn">
+                <property name="label">✕</property>
+                <property name="can-shrink">TRUE</property>
+                <property name="has-frame">FALSE</property>
+                <property name="tooltip-text">close tab</property>
+            </object>
+        </child>
+    </object>
+</interface>
+<!--
+  box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+  label = gtk_label_new(basename);
+  saveBtn = gtk_button_new_with_label("💾");
+  closeBtn = gtk_button_new_with_label("✕");
+
+  gtk_button_set_can_shrink(GTK_BUTTON(closeBtn), TRUE);
+  gtk_button_set_has_frame(GTK_BUTTON(closeBtn), FALSE);
+  gtk_widget_set_tooltip_text(closeBtn, "close tab");
+  gtk_button_set_can_shrink(GTK_BUTTON(saveBtn), TRUE);
+  gtk_button_set_has_frame(GTK_BUTTON(saveBtn), FALSE);
+  gtk_widget_set_tooltip_text(saveBtn, "save tab");
+
+  gtk_box_append(GTK_BOX(box), label);
+  gtk_box_append(GTK_BOX(box), saveBtn);
+  gtk_box_append(GTK_BOX(box), closeBtn);
+-->
