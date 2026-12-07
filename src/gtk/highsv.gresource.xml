@@ -6,4 +6,7 @@
   <gresource prefix="/org/highsvapp/searchBar">
       <file preprocess="xml-stripblanks">searchBar.ui</file>
   </gresource>
+  <gresource prefix="/org/highsvapp/tabLabel">
+      <file preprocess="xml-stripblanks">tabLabel.ui</file>
+  </gresource>
 </gresources>

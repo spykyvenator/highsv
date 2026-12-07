@@ -126,45 +126,46 @@ openTabSearchDialog(GtkWidget *tab)
 GtkWidget*
 getTabLabel(GtkWidget *t, GFile *file, GtkTextBuffer *b)
 {
-  GtkWidget *box, *label, *closeBtn, *saveBtn;
-  char *basename;
-  if (file)
-      basename = g_file_get_basename (file);
-  else
-      basename = "unsaved";
+    GtkWidget *box, *label, *closeBtn, *saveBtn;
+    char *basename;
+    if (file)
+        basename = g_file_get_basename (file);
+    else
+        basename = "unsaved";
 
-  box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
-  label = gtk_label_new(basename);
-  saveBtn = gtk_button_new_with_label("💾");
-  closeBtn = gtk_button_new_with_label("✕");
+    GtkBuilder *builder = gtk_builder_new_from_resource("/org/highsvapp/tabLabel/tabLabel.ui");
+    box = GTK_WIDGET(gtk_builder_get_object(builder, "tabLabel"));
+    closeBtn = GTK_WIDGET(gtk_builder_get_object(builder, "closeBtn")); 
+    saveBtn = GTK_WIDGET(gtk_builder_get_object(builder, "saveBtn")); 
+    label = GTK_WIDGET(gtk_builder_get_object(builder, "lbl")); 
 
-  gtk_button_set_can_shrink(GTK_BUTTON(closeBtn), TRUE);
-  gtk_button_set_has_frame(GTK_BUTTON(closeBtn), FALSE);
-  gtk_widget_set_tooltip_text(closeBtn, "close tab");
-  gtk_button_set_can_shrink(GTK_BUTTON(saveBtn), TRUE);
-  gtk_button_set_has_frame(GTK_BUTTON(saveBtn), FALSE);
-  gtk_widget_set_tooltip_text(saveBtn, "save tab");
+#ifdef DEBUG
+    g_assert(box != NULL);
+    g_assert(closeBtn != NULL);
+    g_assert(saveBtn != NULL);
+    g_assert(label != NULL);
+#endif //DEBUG
 
-  g_signal_connect(G_OBJECT(closeBtn), "clicked", 
+    gtk_label_set_text(GTK_LABEL(label), basename);
+    g_signal_connect(G_OBJECT(closeBtn), "clicked", 
           G_CALLBACK(close_tab_by_pointer), t);
-  g_signal_connect(G_OBJECT(saveBtn), "clicked", 
+    g_signal_connect(G_OBJECT(saveBtn), "clicked", 
           G_CALLBACK(save_tab_by_pointer), t);
 
-  gtk_box_append(GTK_BOX(box), label);
-  gtk_box_append(GTK_BOX(box), saveBtn);
-  gtk_box_append(GTK_BOX(box), closeBtn);
-  gtk_text_buffer_add_commit_notify(b, GTK_TEXT_BUFFER_NOTIFY_AFTER_INSERT | GTK_TEXT_BUFFER_NOTIFY_AFTER_DELETE, 
+    gtk_text_buffer_add_commit_notify(b, GTK_TEXT_BUFFER_NOTIFY_AFTER_INSERT | GTK_TEXT_BUFFER_NOTIFY_AFTER_DELETE, 
           showSaveBtn, 
-          saveBtn, NULL);
+          GTK_WIDGET(saveBtn), NULL);
 
-  g_object_set_data(G_OBJECT(t), "saveBtn", saveBtn);
+    g_object_set_data(G_OBJECT(t), "saveBtn", saveBtn);
 
+    gtk_widget_set_visible(saveBtn, false);
 
-  gtk_widget_set_visible(saveBtn, false);
-  if (file)
-      g_free(basename);
+    g_object_ref(box);
+    g_object_unref(builder);
+    if (file)
+        g_free(basename);
 
-  return box;
+    return box;
 }
 
 static GtkWidget*

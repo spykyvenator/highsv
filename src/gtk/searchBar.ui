@@ -3,6 +3,8 @@
     <object class="GtkSearchBar" id="searchBar">
         <child>
             <object class="GtkBox">
+                <property name="spacing">1</property>
+                <property name="orientation">horizontal</property>
                 <child>
                     <object class="GtkSearchEntry" id="entry"></object>
                 </child>
