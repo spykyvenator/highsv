@@ -5,11 +5,11 @@
 #include "../tp/vbpp/vpp_lex.h"
 
 void
-preProcessString(const char *s)
+preProcessString(const char *s, GOutputStream *g_stream, errHandle *err)
 {
-    yyscan_t scanner;
-    VPPlex_init(scanner);
-    YY_BUFFER_STATE buffer = VPP_scan_string(s, scanner);
-    VPPparse();
-    VPP_delete_buffer(buffer, scanner);
+    vppscan_t scanner;
+    //VPPlex_init(scanner);
+    YY_BUFFER_STATE buffer = VPP_scan_string(s);
+    VPPparse(scanner, err, g_stream);
+    VPP_delete_buffer(buffer);
 }
