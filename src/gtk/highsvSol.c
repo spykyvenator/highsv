@@ -4,6 +4,7 @@
 #include "../sol.h"
 #include "highsvTab.h"
 #include "highsvSol.h"
+#include "../preprocess.h"
 
 void
 solveEntry(GtkEntry *entry, HighsvAppWindow *win)
@@ -42,7 +43,8 @@ solveEntry(GtkEntry *entry, HighsvAppWindow *win)
     GOutputStream* ostream = g_io_stream_get_output_stream(G_IO_STREAM(stream));
 
     errHandle *eh = new_errHandle(view, buffer);
-    int result = parseString(content, ostream, eh);
+    int result = preProcessString(content, ostream, eh);
+    //int result = parseString(content, ostream, eh);
     eh->free(eh);
 
     if (!g_output_stream_close(ostream, NULL, &error)){
